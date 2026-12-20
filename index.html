@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商务英语单词闪卡</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            padding: 30px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #1a365d;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 20px 0;
+            min-height: 260px;
+        }
+        .word {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1a365d;
+        }
+        .meaning {
+            margin-top: 20px;
+            font-size: 20px;
+            color: #333;
+        }
+        .example {
+            margin-top: 16px;
+            color: #555;
+            font-style: italic;
+        }
+        .btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #2b6cb0;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1a4971;
+        }
+        .add-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 20px;
+        }
+        .add-box input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        .tip {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>商务英语单词闪卡</h1>
+
+    <div class="card">
+        <div class="word" id="word">loading...</div>
+        <div class="meaning" id="meaning"></div>
+        <div class="example" id="example"></div>
+    </div>
+
+    <div class="btns">
+        <button id="showBtn">显示释义</button>
+        <button id="nextBtn">下一个单词</button>
+    </div>
+
+    <p class="tip">点击“显示释义”查看答案，点击“下一个单词”随机抽词。</p>
+
+    <div class="add-box">
+        <h3>添加自己的单词</h3>
+        <input type="text" id="newWord" placeholder="英文单词，如：negotiate">
+        <input type="text" id="newMeaning" placeholder="中文意思，如：谈判；协商">
+        <input type="text" id="newExample" placeholder="例句，如：We need to negotiate the price.">
+        <button id="addBtn">添加单词</button>
+    </div>
+
+<script>
+    const defaultWords = [
+        {
+            word: "negotiate",
+            meaning: "v. 谈判；协商",
+            example: "We need to negotiate a better contract."
+        },
+        {
+            word: "revenue",
+            meaning: "n. 收入；营收",
+            example: "The company's revenue increased this year."
+        },
+        {
+            word: "stakeholder",
+            meaning: "n. 利益相关者",
+            example: "We should consider all stakeholders."
+        },
+        {
+            word: "deadline",
+            meaning: "n. 截止日期",
+            example: "The deadline is next Friday."
+        },
+        {
+            word: "invoice",
+            meaning: "n. 发票；账单",
+            example: "Please send the invoice to our finance team."
+        }
+    ];
+
+    let words = JSON.parse(localStorage.getItem("bizWords")) || defaultWords;
+    let currentIndex = 0;
+    let hidden = true;
+
+    const wordEl = document.getElementById("word");
+    const meaningEl = document.getElementById("meaning");
+    const exampleEl = document.getElementById("example");
+
+    function showCard() {
+        const item = words[currentIndex];
+        wordEl.textContent = item.word;
+        if (hidden) {
+            meaningEl.textContent = "？？？";
+            exampleEl.textContent = "";
+        } else {
+            meaningEl.textContent = item.meaning;
+            exampleEl.textContent = item.example;
+        }
+    }
+
+    document.getElementById("showBtn").onclick = function() {
+        hidden = !hidden;
+        showCard();
+    };
+
+    document.getElementById("nextBtn").onclick = function() {
+        currentIndex = Math.floor(Math.random() * words.length);
+        hidden = true;
+        showCard();
+    };
+
+    document.getElementById("addBtn").onclick = function() {
+        const w = document.getElementById("newWord").value.trim();
+        const m = document.getElementById("newMeaning").value.trim();
+        const e = document.getElementById("newExample").value.trim();
+
+        if (!w || !m) {
+            alert("单词和中文意思不能为空！");
+            return;
+        }
+
+        words.push({ word: w, meaning: m, example: e });
+        localStorage.setItem("bizWords", JSON.stringify(words));
+
+        document.getElementById("newWord").value = "";
+        document.getElementById("newMeaning").value = "";
+        document.getElementById("newExample").value = "";
+
+        alert("添加成功！");
+    };
+
+    showCard();
+</script>
+
+</body>
+</html>
